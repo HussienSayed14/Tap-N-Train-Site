@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  />
+  <title>Tap N Train – Smart Membership & Attendance for Gyms</title>
+  <meta
+    name="description"
+    content="Tap N Train is a simple membership, attendance, and revenue management platform for CrossFit and calisthenics gyms."
+  />
+
+  <style>
+    :root {
+      --primary: #111827;
+      --accent: #f97316;
+      --accent-soft: #fed7aa;
+      --bg: #0b1120;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --card-bg: #020617;
+      --border: #1f2937;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+      background: radial-gradient(circle at top, #111827, #020617 50%, #000000);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(10px);
+      background: linear-gradient(
+        to bottom,
+        rgba(2, 6, 23, 0.95),
+        rgba(2, 6, 23, 0.7),
+        transparent
+      );
+      border-bottom: 1px solid rgba(55, 65, 81, 0.5);
+    }
+
+    .nav {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 0.75rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      font-size: 0.95rem;
+    }
+
+    .logo-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 30% 30%, #fed7aa, #f97316);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.85rem;
+      color: #111827;
+      box-shadow: 0 0 20px rgba(248, 113, 113, 0.3);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 1rem;
+      font-size: 0.9rem;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      padding: 0.25rem 0.5rem;
+      border-radius: 999px;
+      transition: all 0.15s ease;
+    }
+
+    .nav-links a:hover {
+      color: #f9fafb;
+      background: rgba(249, 115, 22, 0.1);
+    }
+
+    .page {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 1.5rem;
+      padding-bottom: 4rem;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+      gap: 2.5rem;
+      align-items: center;
+      padding-top: 2.5rem;
+      padding-bottom: 2.5rem;
+    }
+
+    @media (max-width: 768px) {
+      .hero {
+        grid-template-columns: 1fr;
+        text-align: left;
+      }
+
+      .nav {
+        flex-wrap: wrap;
+      }
+
+      .nav-links {
+        width: 100%;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+      }
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.15rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(248, 113, 22, 0.4);
+      color: var(--accent-soft);
+      margin-bottom: 0.75rem;
+    }
+
+    .badge-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #22c55e;
+      box-shadow: 0 0 10px rgba(34, 197, 94, 0.8);
+    }
+
+    h1 {
+      font-size: clamp(2rem, 3.2vw, 2.6rem);
+      line-height: 1.1;
+      margin-bottom: 0.75rem;
+    }
+
+    .hero-subtitle {
+      color: var(--muted);
+      font-size: 0.98rem;
+      max-width: 32rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .hero-highlight {
+      color: var(--accent-soft);
+      font-weight: 500;
+    }
+
+    .buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .btn-primary {
+      padding: 0.6rem 1.1rem;
+      border-radius: 999px;
+      border: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: linear-gradient(to right, #f97316, #fbbf24);
+      color: #111827;
+      box-shadow: 0 14px 30px rgba(248, 113, 22, 0.4);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 18px 40px rgba(248, 113, 22, 0.6);
+    }
+
+    .btn-ghost {
+      padding: 0.55rem 1rem;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      background: rgba(15, 23, 42, 0.8);
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: all 0.12s ease;
+    }
+
+    .btn-ghost:hover {
+      border-color: rgba(248, 113, 22, 0.6);
+      color: #f9fafb;
+    }
+
+    .hero-meta {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .hero-meta span {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      margin-right: 0.75rem;
+    }
+
+    .hero-card {
+      background: radial-gradient(circle at top, #1f2937, #020617);
+      border-radius: 1.25rem;
+      padding: 1.4rem;
+      border: 1px solid rgba(55, 65, 81, 0.8);
+      box-shadow: 0 18px 60px rgba(0, 0, 0, 0.7);
+    }
+
+    .hero-card-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 0.75rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #e5e7eb;
+    }
+
+    .pill {
+      font-size: 0.7rem;
+      padding: 0.15rem 0.6rem;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      color: var(--muted);
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .stat {
+      background: rgba(15, 23, 42, 0.9);
+      border-radius: 0.9rem;
+      padding: 0.7rem;
+      border: 1px solid rgba(31, 41, 55, 0.9);
+    }
+
+    .stat-label {
+      font-size: 0.7rem;
+      color: var(--muted);
+      margin-bottom: 0.25rem;
+    }
+
+    .stat-value {
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .chip {
+      font-size: 0.7rem;
+      padding: 0.15rem 0.6rem;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px dashed rgba(55, 65, 81, 0.9);
+      color: var(--muted);
+    }
+
+    section {
+      margin-top: 2.5rem;
+    }
+
+    h2 {
+      font-size: 1.35rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .section-subtitle {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 1.25rem;
+      max-width: 30rem;
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .card {
+      background: rgba(15, 23, 42, 0.9);
+      border-radius: 1rem;
+      padding: 1rem;
+      border: 1px solid rgba(31, 41, 55, 0.9);
+    }
+
+    .card h3 {
+      font-size: 1rem;
+      margin-bottom: 0.3rem;
+    }
+
+    .card p {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    ul {
+      padding-left: 1.1rem;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    ul li {
+      margin-bottom: 0.3rem;
+    }
+
+    .columns-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.4rem;
+    }
+
+    .pricing-tagline {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 0.75rem;
+    }
+
+    .pricing-note {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 0.6rem;
+    }
+
+    .contact-box {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .contact-box a {
+      color: #fbbf24;
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+    }
+
+    footer {
+      margin-top: 2.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid rgba(31, 41, 55, 0.9);
+      font-size: 0.8rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .legal-section p {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 0.4rem;
+    }
+
+    .legal-section h3 {
+      font-size: 0.95rem;
+      margin-top: 0.8rem;
+      margin-bottom: 0.3rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <nav class="nav">
+      <div class="logo">
+        <div class="logo-mark">T</div>
+        <span>Tap N Train</span>
+      </div>
+      <div class="nav-links">
+        <a href="#about">About</a>
+        <a href="#features">Features</a>
+        <a href="#how-it-works">How it works</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#contact">Contact</a>
+        <a href="#legal">Legal</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="page">
+    <!-- Hero -->
+    <section class="hero" id="about">
+      <div>
+        <div class="badge">
+          <span class="badge-dot"></span>
+          Early access · CrossFit & calisthenics gyms
+        </div>
+        <h1>
+          Smart membership & attendance
+          <br />
+          for serious training spaces.
+        </h1>
+        <p class="hero-subtitle">
+          <span class="hero-highlight">Tap N Train</span> helps CrossFit and
+          calisthenics gyms manage memberships, track attendance (NFC / QR), and
+          understand revenue in one simple dashboard – without spreadsheets or
+          manual follow-up.
+        </p>
+
+        <div class="buttons">
+          <a href="#contact">
+            <button class="btn-primary">Request early access</button>
+          </a>
+          <a href="#features">
+            <button class="btn-ghost">
+              View features
+              <span>→</span>
+            </button>
+          </a>
+        </div>
+
+        <div class="hero-meta">
+          <span>• Designed for functional training gyms</span>
+          <span>• Works with mobile app + web dashboard</span>
+        </div>
+      </div>
+
+      <aside class="hero-card" aria-label="Example dashboard preview">
+        <div class="hero-card-title">
+          <span>Today at your box</span>
+          <span class="pill">Tap N Train Preview</span>
+        </div>
+        <div class="stat-grid">
+          <div class="stat">
+            <div class="stat-label">Check-ins so far</div>
+            <div class="stat-value">48</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Active members</div>
+            <div class="stat-value">126</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Monthly recurring</div>
+            <div class="stat-value">$7,420</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Expiring this week</div>
+            <div class="stat-value">9 members</div>
+          </div>
+        </div>
+        <div class="chip-row">
+          <div class="chip">Membership management</div>
+          <div class="chip">Attendance logging (NFC / QR)</div>
+          <div class="chip">Revenue dashboard</div>
+          <div class="chip">Member self-service access</div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- Features -->
+    <section id="features">
+      <h2>What Tap N Train does</h2>
+      <p class="section-subtitle">
+        Built for CrossFit and calisthenics gyms that care about clean data,
+        attendance visibility, and predictable recurring revenue.
+      </p>
+
+      <div class="feature-grid">
+        <div class="card">
+          <h3>Memberships without spreadsheets</h3>
+          <p>
+            Create and manage membership plans (monthly, session-based,
+            unlimited) and see who is active, frozen, or expired at a glance.
+          </p>
+        </div>
+        <div class="card">
+          <h3>Attendance tracking</h3>
+          <p>
+            Track member check-ins using NFC, QR codes, or in-app confirmation,
+            so you know exactly who is training and when.
+          </p>
+        </div>
+        <div class="card">
+          <h3>Revenue & performance dashboard</h3>
+          <p>
+            Follow monthly recurring revenue, new joins, churn, and attendance
+            trends in one view, instead of digging through manual reports.
+          </p>
+        </div>
+        <div class="card">
+          <h3>Member mobile access</h3>
+          <p>
+            Members can log in from a mobile app to view their membership
+            status, remaining sessions, renewal dates, and attendance history.
+          </p>
+        </div>
+        <div class="card">
+          <h3>Multi-branch friendly</h3>
+          <p>
+            Designed to support one gym or multiple locations, keeping your
+            data consistent and easy to filter.
+          </p>
+        </div>
+        <div class="card">
+          <h3>Future: in-app shop</h3>
+          <p>
+            Tap N Train will include a simple in-app store so you can sell
+            products (merch, grips, supplements) directly to your members.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- How it works -->
+    <section id="how-it-works">
+      <h2>How it works</h2>
+      <p class="section-subtitle">
+        Tap N Train is delivered as a hosted web + mobile solution. No hardware
+        lock-in – you can use your existing phones, tablets, and NFC tags.
+      </p>
+
+      <div class="columns-2">
+        <div class="card">
+          <h3>For gym owners & managers</h3>
+          <ul>
+            <li>Set up your gym profile, branches, and membership plans.</li>
+            <li>Invite coaches and staff with the right access level.</li>
+            <li>
+              Use the dashboard to track active members, upcoming renewals, and
+              daily check-ins.
+            </li>
+            <li>Export key data for accounting and reporting if needed.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>For members</h3>
+          <ul>
+            <li>Sign in to view membership details and renewal dates.</li>
+            <li>See training history and attendance streaks.</li>
+            <li>
+              In the future: buy products directly from the gym’s in-app shop.
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pricing -->
+    <section id="pricing">
+      <h2>Pricing</h2>
+      <p class="pricing-tagline">
+        Tap N Train is currently in active development and early testing with
+        selected gyms.
+      </p>
+
+      <div class="columns-2">
+        <div class="card">
+          <h3>Early access</h3>
+          <p>
+            We are working with a small number of CrossFit and calisthenics
+            gyms to shape the product and make sure it fits real-world needs.
+          </p>
+          <p class="pricing-note">
+            Final pricing will be subscription-based per gym location. If you’re
+            interested in early access or pilot programs, please contact us
+            using the email below.
+          </p>
+        </div>
+        <div class="card">
+          <h3>What you get</h3>
+          <ul>
+            <li>Access to the web dashboard and API.</li>
+            <li>Member mobile app for your athletes.</li>
+            <li>Early influence on features and roadmap.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact -->
+    <section id="contact">
+      <h2>Contact</h2>
+      <p class="section-subtitle">
+        If you own or manage a CrossFit, calisthenics, or functional training
+        gym and want to simplify membership and attendance, we’d love to hear
+        from you.
+      </p>
+
+      <div class="card contact-box">
+        <p>
+          <strong>Email:</strong>
+          <a href="mailto:info@tapntrain.app">info@tapntrain.app</a>
+          <!-- change this to your real email -->
+        </p>
+        <p>
+          Please include your gym name, location, and how many members you
+          typically manage.
+        </p>
+      </div>
+    </section>
+
+    <!-- Legal / Privacy -->
+    <section id="legal" class="legal-section">
+      <h2>Legal information</h2>
+      <p class="section-subtitle">
+        Tap N Train is currently under development and being tested with a
+        limited number of partners. This page is provided to describe the
+        service concept and how data is handled in the early stages.
+      </p>
+
+      <div class="columns-2">
+        <div>
+          <h3>Privacy & data</h3>
+          <p>
+            Tap N Train is designed to store typical gym-related information
+            such as member names, contact details, membership status, and
+            attendance logs. We do not sell personal data to third parties.
+          </p>
+          <p>
+            In production, data will be stored securely on managed servers, and
+            access will be limited to authorized staff only. Members will be
+            able to request access to, correction of, or deletion of their
+            personal data as required by applicable laws.
+          </p>
+
+          <h3>Usage</h3>
+          <p>
+            The platform is intended for legitimate gym management use only, in
+            alignment with local regulations governing gyms, health clubs, and
+            membership services.
+          </p>
+        </div>
+        <div>
+          <h3>Terms (summary)</h3>
+          <p>
+            During the early access phase, the service is offered “as is” with
+            no guarantee of uninterrupted availability. Features may change
+            while we refine the product.
+          </p>
+          <p>
+            By participating in early testing, gyms agree to use the platform
+            responsibly, comply with local law, and avoid uploading illegal or
+            harmful content.
+          </p>
+
+          <p class="pricing-note">
+            A full version of the Privacy Policy and Terms of Service will be
+            published before public launch. For any questions regarding data
+            handling or terms, please contact us at the email above.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <span>© <span id="year"></span> Tap N Train. All rights reserved.</span>
+      <div class="footer-links">
+        <a href="#legal">Privacy & Terms</a>
+        <span>Made for CrossFit & calisthenics gyms.</span>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    // Set current year in footer
+    document.getElementById("year").textContent =
+      new Date().getFullYear().toString();
+  </script>
+</body>
+</html>
